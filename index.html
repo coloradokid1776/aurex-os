@@ -75,7 +75,7 @@ main,header,footer{position:relative;z-index:2}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:40px;align-items:center}
 .eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--t-mid);
   padding:8px 14px 8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);backdrop-filter:blur(10px)}
-.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px 2px rgba(220,230,245,.7);animation:pulse 2.6s ease-in-out infinite}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px 2px rgba(220,230,245,.7);animation:none}
 @keyframes pulse{0%,100%{opacity:.55;transform:scale(.9)}50%{opacity:1;transform:scale(1.1)}}
 h1.hero-title{font-family:var(--display);font-weight:600;letter-spacing:-.035em;line-height:.92;margin:26px 0 0;font-size:clamp(64px,9.2vw,132px)}
 .hero-title .os{color:transparent;background:linear-gradient(180deg,#FFFFFF 0%,#F4F7FF 30%,#DCE6F5 70%,#9FB2CC 100%);-webkit-background-clip:text;background-clip:text;
@@ -105,7 +105,7 @@ h1.hero-title{font-family:var(--display);font-weight:600;letter-spacing:-.035em;
 .hud-3{top:47%;left:-13%;animation:float 9s ease-in-out -5s infinite}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 .scroll-cue{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--t-low);font-size:11px;letter-spacing:.26em;text-transform:uppercase}
-.scroll-cue i{width:1px;height:38px;background:linear-gradient(180deg,rgba(220,230,245,.0),rgba(220,230,245,.9));animation:cue 2.2s var(--ease) infinite;transform-origin:top}
+.scroll-cue i{width:1px;height:38px;background:linear-gradient(180deg,rgba(220,230,245,.0),rgba(220,230,245,.9));animation:none;transform-origin:top;opacity:.7}
 @keyframes cue{0%{transform:scaleY(0);opacity:0}35%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1) translateY(14px);opacity:0}}
 
 /* reveal */
@@ -150,7 +150,7 @@ h2 .soft{color:var(--t-low)}
 .install{padding-top:40px}
 .steps{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:56px}
 .steps::before{content:"";position:absolute;left:6%;right:6%;top:44px;height:1px;background:linear-gradient(90deg,rgba(220,230,245,.0),rgba(220,230,245,.55) 18%,rgba(127,163,107,.55) 82%,rgba(127,163,107,0));z-index:0}
-.steps::after{content:"";position:absolute;top:41px;width:7px;height:7px;border-radius:50%;background:var(--accent-hi);box-shadow:0 0 16px 4px rgba(220,230,245,.6);animation:travel 6s linear infinite;z-index:1}
+.steps::after{content:"";position:absolute;top:41px;width:7px;height:7px;border-radius:50%;background:var(--accent-hi);box-shadow:0 0 16px 4px rgba(220,230,245,.6);animation:none;opacity:0;z-index:1}
 @keyframes travel{0%{left:6%;opacity:0}8%{opacity:1}92%{opacity:1}100%{left:94%;opacity:0}}
 .step{position:relative;z-index:2;text-align:center;padding:0 14px}
 .step .n{width:88px;height:88px;margin:0 auto 26px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:600;font-size:28px;color:var(--t-hi);
@@ -215,7 +215,7 @@ footer .brand .mark{width:24px;height:24px}
   .card{padding:24px 22px}
   .steps{grid-template-columns:1fr;gap:34px;margin-top:44px}
   .steps::before{left:43px;right:auto;top:4%;bottom:4%;width:1px;height:auto;background:linear-gradient(180deg,rgba(220,230,245,0),rgba(220,230,245,.55) 18%,rgba(127,163,107,.55) 82%,rgba(127,163,107,0))}
-  .steps::after{left:40px;animation:travelV 6s linear infinite}
+  .steps::after{left:40px;animation:none;opacity:0}
   @keyframes travelV{0%{top:4%;opacity:0}8%{opacity:1}92%{opacity:1}100%{top:94%;opacity:0}}
   .step{display:grid;grid-template-columns:88px 1fr;gap:20px;text-align:left;align-items:center;padding:0}
   .step .n{margin:0}
@@ -706,32 +706,23 @@ footer .brand .mark{width:24px;height:24px}
     sx.globalCompositeOperation = "source-over";
   }
 
+  /* Static sky: the moving aurora bands, twinkling stars and drifting motes were removed
+     so the background stays calm and steady behind every section. Drawn once per resize. */
+  var skyDrawn = false;
   function drawSky(t) {
     sx.clearRect(0, 0, W, H);
     var bg = sx.createRadialGradient(W * .5, H * .35, 0, W * .5, H * .35, Math.max(W, H) * .8);
     bg.addColorStop(0, "#0a0a0d"); bg.addColorStop(.55, "#060608"); bg.addColorStop(1, "#030304");
     sx.fillStyle = bg; sx.fillRect(0, 0, W, H);
-    aurora(t);
-    pmx += (mx - pmx) * .04; pmy += (my - pmy) * .04;
+    // faint, still star field (no twinkle, no parallax drift)
     for (var i = 0; i < stars.length; i++) {
       var s = stars[i];
-      var tw = s.a * (.65 + .35 * Math.sin(t * .001 * s.s + s.p));
-      sx.globalAlpha = tw;
+      sx.globalAlpha = s.a * .7;
       sx.fillStyle = i % 17 === 0 ? "#DCEBFF" : "#E8E9EE";
-      sx.beginPath(); sx.arc(s.x + pmx * 14 * s.d, s.y + pmy * 10 * s.d, s.r, 0, 6.2832); sx.fill();
+      sx.beginPath(); sx.arc(s.x, s.y, s.r, 0, 6.2832); sx.fill();
     }
     sx.globalAlpha = 1;
-    sx.globalCompositeOperation = "lighter";
-    for (var j = 0; j < motes.length; j++) {
-      var m = motes[j];
-      if (!reduce) { m.y += m.vy; m.x += m.vx + Math.sin(t * .0004 + j) * .05; }
-      if (m.y < -10) { m.y = H + 10; m.x = Math.random() * W; }
-      var col = m.g ? "154,216,255" : "220,230,245";
-      var gg = sx.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.r * 5);
-      gg.addColorStop(0, "rgba(" + col + "," + m.a + ")"); gg.addColorStop(1, "rgba(" + col + ",0)");
-      sx.fillStyle = gg; sx.beginPath(); sx.arc(m.x, m.y, m.r * 5, 0, 6.2832); sx.fill();
-    }
-    sx.globalCompositeOperation = "source-over";
+    skyDrawn = true;
   }
 
   /* ================= hero: N.O.V.A particle-nebula orb + growing roots/veins ================= */
@@ -903,12 +894,12 @@ footer .brand .mark{width:24px;height:24px}
 
   function frame(now) {
     var t = now - t0;
-    drawSky(t);
+    if (!skyDrawn) drawSky(t);
     if (orbOnScreen) drawOrb(t);
   }
   function loop(now) { if (!visible) return; frame(now); if (!reduce) requestAnimationFrame(loop); }
 
-  function resizeAll() { small = window.innerWidth < 760; DPR = Math.min(window.devicePixelRatio || 1, 2); resizeSky(); resizeOrb(); if (reduce) frame(performance.now()); }
+  function resizeAll() { small = window.innerWidth < 760; DPR = Math.min(window.devicePixelRatio || 1, 2); skyDrawn = false; resizeSky(); drawSky(performance.now()); resizeOrb(); if (reduce) frame(performance.now()); }
   window.addEventListener("resize", resizeAll);
   window.addEventListener("pointermove", function (e) { mx = (e.clientX / window.innerWidth - .5) * 2; my = (e.clientY / window.innerHeight - .5) * 2; }, { passive: true });
   resizeAll();
