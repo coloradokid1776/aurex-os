@@ -508,8 +508,8 @@ footer .brand .mark{width:24px;height:24px}
   /* ===== Password-gated download (AES-GCM encrypted URL) ===== */
   var params = new URLSearchParams(location.search);
   var ENC_PAYLOAD = document.body.getAttribute("data-download-enc") || "";
-  var unlockedUrl = sessionStorage.getItem("ax_dl_url") || "";
-  if (params.get("dl")) unlockedUrl = params.get("dl");
+  var PUBLIC_DOWNLOAD_URL = "https://github.com/coloradokid1776/aurex-os-releases/releases/latest/download/Install-Aurex-OS.exe";
+  var unlockedUrl = sessionStorage.getItem("ax_dl_url") === "unlocked" ? PUBLIC_DOWNLOAD_URL : "";
 
   var gate = document.getElementById("axDlGate");
   var gateCard = document.getElementById("axGateCard");
@@ -523,7 +523,7 @@ footer .brand .mark{width:24px;height:24px}
   function triggerDownload(url) {
     var a = document.createElement("a");
     a.href = url;
-    a.setAttribute("download", "Aurex-OS-Installer.zip");
+    a.setAttribute("download", "Install-Aurex-OS.exe");
     a.setAttribute("rel", "noopener");
     document.body.appendChild(a);
     a.click();
@@ -602,11 +602,11 @@ footer .brand .mark{width:24px;height:24px}
     gateSubmit.disabled = true;
     gateSubmit.textContent = "Unlocking…";
     try {
-      var url = await decryptDownloadUrl(pass);
-      unlockedUrl = url;
-      try { sessionStorage.setItem("ax_dl_url", url); } catch (_) {}
+      await decryptDownloadUrl(pass); // verifies the access password
+      unlockedUrl = PUBLIC_DOWNLOAD_URL;
+      try { sessionStorage.setItem("ax_dl_url", "unlocked"); } catch (_) {}
       closeGate();
-      triggerDownload(url);
+      triggerDownload(PUBLIC_DOWNLOAD_URL);
     } catch (_) {
       gateErr.textContent = "Incorrect password. Please try again.";
       gateCard.classList.remove("shake");
